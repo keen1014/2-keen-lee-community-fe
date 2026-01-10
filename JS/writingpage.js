@@ -54,7 +54,6 @@ fetch(`http://${localhost}:3000/dialog/writingpage/${dialogId}/${no}`, {
         return response.json();
     })
 	.then((json) => {
-        console.log(json);
         const good = document.getElementById('good');
         const show = document.getElementById('show');
         const cmtnum = document.getElementById('cmtnum');
@@ -219,12 +218,11 @@ fetch(`http://${localhost}:3000/dialog/writingpage/comment/${dialogId}/${no}`, {
             image.item(0).src = `http://${localhost}:3000/image/${json}`;
         })
         .catch((error) => console.log(error))
-        if(!json.data.contentimgname){
+        if(!json.data.commentimg){
             img3.item(0).remove();
         }
         else{
-            
-            img3.item(0).src = `http://${localhost}:3000/image/${json.data.contentimgname}`; //게시글 이미지
+            img3.item(0).src = `http://${localhost}:3000/image/${json.data.commentimg}`; //게시글 이미지
         }
         content.item(0).innerHTML = json.data.content.replace(/\n/g, "<br>");
        
@@ -328,7 +326,6 @@ fetch(`http://${localhost}:3000/dialog/writingpage/comment/${dialogId}/${no}`, {
             return response.json();
         })
         .then((data) => {
-            console.log(data);
         for(let i = 0; i<data.data.length;i++){
             if(nickname.item(i).textContent===json.username){
                 document.getElementsByClassName('fix').item(i+1).style.display = 'inline-block';
@@ -443,9 +440,7 @@ fetch(`http://${localhost}:3000/dialog/writingpage/comment/${dialogId}/${no}`, {
                 return response.json();
             })
             .then(json => {
-                console.log(json)
             const index=json.goodcheck.findIndex(nickname => nickname.nickname === json.username);// TODO : 좋아요 버튼 수정해야함
-            console.log(index)
             if(index !== -1){
                 fetch(`http://${localhost}:3000/dialog/ungood/${dialogId}/${no}`, {
                     method: "GET",

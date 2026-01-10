@@ -70,12 +70,12 @@ fetch(`http://${localhost}:3000/dialog/getwritingchange/${no}`, {
 })
     .then(response => response.json())
     .then(data => {
-        let contentimg = data.contentimgname;
+        contentimgname = data.commentimg;
 
 
-        document.getElementById('title1').value = data.title; //제목 JSON에서 가져와야함
+        document.getElementById('title1').value = data.title;
         document.getElementById('content').value =data.content;
-        document.getElementById('fileName').textContent = '업로드 이미지: '+data.contentimgname;
+        document.getElementById('fileName').textContent = '업로드 이미지: '+data.commentimg; 
         document.getElementById('title1').addEventListener('input', () => {
             if (nick11.test(document.getElementById('title1').value)) {
                 document.getElementById('title1').value = document
@@ -123,7 +123,7 @@ fetch(`http://${localhost}:3000/dialog/getwritingchange/${no}`, {
             location.href = `passwordcange`;
         });
         
-        document.getElementById('item3').addEventListener('click', () => {
+        document.getElementById('item3').addEventListener('click', async () => { // 비동기 함수로 변경
             checkLoginStatus();
             fetch(`http://${localhost}:3000/logout`, { credentials: 'include' })
                 .then(response => response.json())
@@ -137,52 +137,59 @@ fetch(`http://${localhost}:3000/dialog/getwritingchange/${no}`, {
         document.getElementById('back').addEventListener('click', () => {
             checkLoginStatus();
             //뒤로가기
-            location.href = `writingpage?dialogId=${data.id}&no=${no}`;
+            location.href = `writingpage?dialogId=${data.nickname}&no=${no}`; // data.id 대신 data.nickname 사용
         });
-        document.getElementById('enter').addEventListener('click', () => {
+        document.getElementById('enter').addEventListener('click', async () => { // 비동기 함수로 변경
             checkLoginStatus();
             if(document.getElementById('title1').value !== ""&& document.getElementById('content').value !== ""){
-            fetch(`http://${localhost}:3000/image`, {
-                method: 'POST',
-                body: formData,
-                })
-                .then(response => response.json())  // JSON 형식으로 응답 받기
-                .then(jsondata => {
-                    if(jsondata.filename){
-                        contentimg=jsondata.filename;
+                try {
+                    let currentContentImgName = contentimgname; // 현재 이미지 이름을 저장할 변수
+
+                    // 1. 이미지 업로드 (await로 완료될 때까지 기다림)
+                    const imageResponse = await fetch(`http://${localhost}:3000/image`, {
+                        method: 'POST',
+                        body: formData,
+                    });
+
+                    if (!imageResponse.ok) {
+                        const errorText = await imageResponse.text();
+                        throw new Error(`이미지 업로드 실패: ${errorText}`);
                     }
-                    else if(!jsondata.filename){
-                        contentimg="";
+                    const jsondata = await imageResponse.json(); // JSON 파싱도 기다림
+
+                    if (jsondata.filename) {
+                        currentContentImgName = jsondata.filename; // 새 파일이 업로드되면 업데이트
                     }
-            //개시글 수정버튼
-            fetch(`http://${localhost}:3000/dialog/patchwritingchange/${no}`, {
-                method : "PATCH",
-                headers : {
-                    'Content-Type': 'application/json',
-                    'ngrok-skip-browser-warning': 'true'
-                },
-                credentials:'include',
-                body: JSON.stringify({ 
-                    title: document.getElementById('title1').value,
-                    content: document.getElementById('content').value,
-                    contentimgname: contentimg,
-                })
-            })
-            .then(response => {
-                if(!response.ok){
-                    throw new Error("네트워크 응답이 올바르지 않습니다.")
+
+                    // 2. 게시글 수정 (await로 완료될 때까지 기다림)
+                    const updateResponse = await fetch(`http://${localhost}:3000/dialog/patchwritingchange/${no}`, {
+                        method: "PATCH",
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'ngrok-skip-browser-warning': 'true'
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify({
+                            title: document.getElementById('title1').value,
+                            content: document.getElementById('content').value,
+                            contentimgname: currentContentImgName, // 업데이트된 이미지 이름 사용
+                        })
+                    });
+
+                    if (!updateResponse.ok) {
+                        const errorText = await updateResponse.text();
+                        throw new Error(`게시글 수정 실패: ${errorText}`);
+                    }
+
+                    // 3. 모든 작업이 성공적으로 완료된 후 페이지 이동
+                    location.href = `writingpage?dialogId=${data.nickname}&no=${no}`; // data.id 대신 data.nickname 사용
+                } catch (error) {
+                    console.error('Error during update:', error);
+                    alert(`게시글 수정 중 오류가 발생했습니다: ${error.message}`);
                 }
-                location.href = `writingpage?dialogId=${data.id}&no=${no}`;
-            })
-            .then(data => {
-            })
-            .catch((error) => console.log(error))
-        })
-        .catch((error) => console.log(error))
-        }
-        else{
-            document.getElementsByClassName('helper').item(0).textContent = "제목과 내용을 모두 작성해주세요.";
-        }
+            } else {
+                document.getElementsByClassName('helper').item(0).textContent = "제목과 내용을 모두 작성해주세요.";
+            }
         });
     })
     .catch(error => {

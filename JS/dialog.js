@@ -243,7 +243,6 @@ fetch(`${URL_path}/dialog`, {
         
         for (let i = 0, jindex = json.length; i < json.length ; i++) {
             jindex -= 1;
-            console.log(json[jindex]);
 
             const titlelen1 = json[jindex].title;
             if (titlelen1) {
