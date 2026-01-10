@@ -12,7 +12,16 @@ const checkLoginStatus = () => {
         })
         .catch(error => console.error('Error:', error));
 }
-
+// 날짜를 한국어 형식으로 포맷하는 함수
+const formatKoreanDateTime = (dateObj) => {
+    const year = dateObj.getFullYear();
+    const month = (dateObj.getMonth() + 1).toString().padStart(2, '0'); // 월은 0부터 시작하므로 +1
+    const day = dateObj.getDate().toString().padStart(2, '0');
+    const hours = dateObj.getHours().toString().padStart(2, '0');
+    const minutes = dateObj.getMinutes().toString().padStart(2, '0');
+    const seconds = dateObj.getSeconds().toString().padStart(2, '0');
+    return `${year}.${month}.${day} ${hours}:${minutes}:${seconds}`;
+};
 // 로그아웃 요청
 document.getElementById('item3').addEventListener('click', () => {
     checkLoginStatus();
@@ -42,7 +51,6 @@ fetch(`${URL_path}/dialog`, {
         return response.json();
     })
 	.then((json) => {
-        console.log(json);
         document.getElementById('button').addEventListener('click', () => {
             checkLoginStatus();
             location.href = `adddialog`;
@@ -235,6 +243,7 @@ fetch(`${URL_path}/dialog`, {
         
         for (let i = 0, jindex = json.length; i < json.length ; i++) {
             jindex -= 1;
+            console.log(json[jindex]);
 
             const titlelen1 = json[jindex].title;
             if (titlelen1) {
@@ -251,7 +260,7 @@ fetch(`${URL_path}/dialog`, {
             }
 
             //댓글 수 json에서 불러오기
-            const comment = json[jindex].cmt; //json[i].comment;
+            const comment = json[jindex].commentnum; //json[i].comment;
             if (Number(comment) >= 1000) {
                 commentnum.item(i).textContent = `${"댓글 " + parseInt(Number(comment) / 1000)}K`;
             }
@@ -271,11 +280,11 @@ fetch(`${URL_path}/dialog`, {
             }
 
             //닉네임 JSON에서 불러오기
-            nickname.item(i).textContent = json[jindex].id;
+            nickname.item(i).textContent = json[jindex].nickname;
             
             //날짜 JSON에서 불러오기
-            date.item(i).textContent = json[jindex].date;
-            fetch(`http://${localhost}:3000/users/getimg/${json[jindex].id}`, {
+            date.item(i).textContent = formatKoreanDateTime(new Date(json[jindex].createdate));
+            fetch(`http://${localhost}:3000/users/getimg/${json[jindex].nickname}`, {
                 method: "GET",
                 headers: {
                     'Content-Type': 'application/json',
@@ -303,10 +312,9 @@ fetch(`${URL_path}/dialog`, {
             
             writingpage.item(i).addEventListener('click', () => {
                 checkLoginStatus();
-                const dialogId = json[jindex].id;
+                const dialogId = json[jindex].nickname;
                 location.href = `writingpage?dialogId=${dialogId}&no=${jindex + 1}`;
             });
         }
     })
 	.catch((error) => console.log(error))
-    

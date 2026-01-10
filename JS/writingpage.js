@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', checkLoginStatus);
 const urlParams = new URLSearchParams(window.location.search);
 const dialogId = urlParams.get('dialogId');
 const no = urlParams.get('no');
-fetch(`http://${localhost}:3000/users`, {
+fetch(`http://${localhost}:3000/users`, { // 이 fetch는 프로필 이미지 로드용이므로 변경 없음
     method: "GET",
     headers: {
         'Content-Type': 'application/json',
@@ -70,6 +70,16 @@ fetch(`http://${localhost}:3000/dialog/writingpage/${dialogId}/${no}`, {
         const date2 = document.getElementsByClassName('date2');
         const title = document.getElementsByClassName('bodytitle');
         
+        // 날짜를 한국어 형식으로 포맷하는 함수
+        const formatKoreanDateTime = (dateObj) => {
+            const year = dateObj.getFullYear();
+            const month = (dateObj.getMonth() + 1).toString().padStart(2, '0'); // 월은 0부터 시작하므로 +1
+            const day = dateObj.getDate().toString().padStart(2, '0');
+            const hours = dateObj.getHours().toString().padStart(2, '0');
+            const minutes = dateObj.getMinutes().toString().padStart(2, '0');
+            const seconds = dateObj.getSeconds().toString().padStart(2, '0');
+            return `${year}.${month}.${day} ${hours}:${minutes}:${seconds}`;
+        };
 
         // 댓글 리스트를 담을 컨테이너
 const commentContainer = document.querySelector('.flex');
@@ -106,7 +116,7 @@ fetch(`http://${localhost}:3000/dialog/writingpage/comment/${dialogId}/${no}`, {
                 commentImage.classList.add('img4');
                 commentImage.src = ``;//comment.imageSrc; // 이미지 경로 설정
                 commentImage.alt = '';
-                fetch(`http://${localhost}:3000/users/getimg/${comment.id}`, {
+                fetch(`http://${localhost}:3000/users/getimg/${comment.nickname}`, {
                     method: "GET",
                     headers: {
                         'Content-Type': 'application/json',
@@ -127,16 +137,16 @@ fetch(`http://${localhost}:3000/dialog/writingpage/comment/${dialogId}/${no}`, {
             
                 const nicknameDiv = document.createElement('div');
                 nicknameDiv.classList.add('nickname');
-                nicknameDiv.textContent = comment.id;
+                nicknameDiv.textContent = comment.nickname;
             
                 const dateDiv = document.createElement('div');
                 dateDiv.classList.add('date2');
-                dateDiv.textContent = comment.date;
+                dateDiv.textContent = formatKoreanDateTime(new Date(comment.date));
             
                 // 4. 댓글 텍스트
                 const textDiv = document.createElement('div');
                 textDiv.classList.add('textmin');
-                textDiv.textContent = comment.content;
+                textDiv.textContent = comment.cmt;
             
                 // 작성자 정보 및 댓글 텍스트를 commentContentDiv에 추가
                 commentInfoDiv.appendChild(commentImage);
@@ -188,11 +198,11 @@ fetch(`http://${localhost}:3000/dialog/writingpage/comment/${dialogId}/${no}`, {
 
 
         ch(title.item(0) ,json.data.title.slice(0, 26));
-        ch(userid.item(0), json.data.id); //게시글 작성자 아이디
-        ch(date.item(0), json.data.date); //게시글 작성일자
+        ch(userid.item(0), json.data.nickname); //게시글 작성자 아이디
+        ch(date.item(0), formatKoreanDateTime(new Date(json.data.createdate))); //게시글 작성일자
         
         //게시글 작성자 프로필 사진
-        fetch(`http://${localhost}:3000/users/getimg/${json.data.id}`, {
+        fetch(`http://${localhost}:3000/users/getimg/${json.data.nickname}`, {
             method: "GET",
             headers: {
                 'Content-Type': 'application/json',
@@ -422,7 +432,7 @@ fetch(`http://${localhost}:3000/dialog/writingpage/comment/${dialogId}/${no}`, {
         });
         }//for문 여기까지//////////////////
      })
-     .catch((error) => console.log(error)) 
+     .catch((error) => console.log(error))
         document.getElementsByClassName('cntgood').item(0).addEventListener('click', () => {
             checkLoginStatus();
             fetch(`http://${localhost}:3000/dialog/goodcnt/${dialogId}/${no}`, {credentials:'include'})
@@ -434,7 +444,7 @@ fetch(`http://${localhost}:3000/dialog/writingpage/comment/${dialogId}/${no}`, {
             })
             .then(json => {
                 console.log(json)
-            const index=json.goodcheck.findIndex(nickname => nickname.nickname === json.username);
+            const index=json.goodcheck.findIndex(nickname => nickname.nickname === json.username);// TODO : 좋아요 버튼 수정해야함
             console.log(index)
             if(index !== -1){
                 fetch(`http://${localhost}:3000/dialog/ungood/${dialogId}/${no}`, {
