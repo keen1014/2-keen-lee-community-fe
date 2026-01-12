@@ -17,19 +17,12 @@ const __dirname = path.dirname(__filename);
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-// app.use('/api', createProxyMiddleware({
-//     target: `http://${BE_HOST}:${BE_PORT}`, // community-backend:3000, localhost:3000
-//     changeOrigin: true,
-//     pathRewrite: { '^/api': '' }, 
-// }));
 app.use('/api', createProxyMiddleware({
-    target: `http://${BE_HOST}:${BE_PORT}`, // localhost:3000
+    target: `http://${BE_HOST}:${BE_PORT}`, // community-backend:3000, localhost:3000
     changeOrigin: true,
-    pathRewrite: { '^/api': '' }, // /api/users -> /users 로 변경해서 백엔드 전달
-    onProxyReq: (proxyReq, req, res) => {
-        console.log(`[Proxy] ${req.method} ${req.url} -> http://${BE_HOST}:${BE_PORT}${proxyReq.path}`);
-    }
+    pathRewrite: { '^/api': '' }, 
 }));
+
 app.use(express.static(path.join(__dirname)));
 app.use(express.static(path.join(__dirname, 'CSS')));
 app.use(express.static(path.join(__dirname, 'JS')));
