@@ -1,6 +1,5 @@
-const localhost = 'localhost';
 const checkLoginStatus = () => {
-    fetch(`http://${localhost}:3000/status`, { credentials: 'include' })
+    fetch(`/api/status`, { credentials: 'include' })
         .then(response => response.json())
         .then(data => {
             if (data.loggedIn) {
@@ -49,7 +48,7 @@ document.getElementById('input').addEventListener('click', () => {
     formData.delete("image");
 })
 
-fetch(`http://${localhost}:3000/users`, {credentials:'include'})
+fetch(`/api/users`, {credentials:'include'})
 	.then((response) => {
         if(!response.ok){
             throw new Error("네트워크 응답이 올바르지 않습니다.")
@@ -57,10 +56,10 @@ fetch(`http://${localhost}:3000/users`, {credentials:'include'})
         return response.json();
     })
 	.then((json) => {
-        document.getElementsByClassName("img1").item(0).src= `http://${localhost}:3000/image/${json}`;
+        document.getElementsByClassName("img1").item(0).src= `/api/image/${json}`;
     })
     .catch((error) => console.log(error))
-fetch(`http://${localhost}:3000/dialog/getwritingchange/${no}`, {
+fetch(`/api/dialog/getwritingchange/${no}`, {
     method: "GET",
     headers: {
         'Content-Type': 'application/json',
@@ -125,7 +124,7 @@ fetch(`http://${localhost}:3000/dialog/getwritingchange/${no}`, {
         
         document.getElementById('item3').addEventListener('click', async () => { // 비동기 함수로 변경
             checkLoginStatus();
-            fetch(`http://${localhost}:3000/logout`, { credentials: 'include' })
+            fetch(`/api/logout`, { credentials: 'include' })
                 .then(response => response.json())
                 .then(data => {
                     location.href='/';
@@ -146,7 +145,7 @@ fetch(`http://${localhost}:3000/dialog/getwritingchange/${no}`, {
                     let currentContentImgName = contentimgname; // 현재 이미지 이름을 저장할 변수
 
                     // 1. 이미지 업로드 (await로 완료될 때까지 기다림)
-                    const imageResponse = await fetch(`http://${localhost}:3000/image`, {
+                    const imageResponse = await fetch(`/api/image`, {
                         method: 'POST',
                         body: formData,
                     });
@@ -162,7 +161,7 @@ fetch(`http://${localhost}:3000/dialog/getwritingchange/${no}`, {
                     }
 
                     // 2. 게시글 수정 (await로 완료될 때까지 기다림)
-                    const updateResponse = await fetch(`http://${localhost}:3000/dialog/patchwritingchange/${no}`, {
+                    const updateResponse = await fetch(`/api/dialog/patchwritingchange/${no}`, {
                         method: "PATCH",
                         headers: {
                             'Content-Type': 'application/json',

@@ -1,6 +1,6 @@
 const localhost = 'localhost';
 const checkLoginStatus = () => {
-    fetch(`http://${localhost}:3000/status`, { credentials: 'include' })
+    fetch(`/api/status`, { credentials: 'include' })
         .then(response => response.json())
         .then(data => {
             if (data.loggedIn) {
@@ -25,7 +25,7 @@ const formatKoreanDateTime = (dateObj) => {
 // 로그아웃 요청
 document.getElementById('item3').addEventListener('click', () => {
     checkLoginStatus();
-    fetch(`http://${localhost}:3000/logout`, { credentials: 'include' })
+    fetch(`/api/logout`, { credentials: 'include' })
         .then(response => response.json())
         .then(data => {
             alert(data.message);
@@ -36,8 +36,7 @@ document.getElementById('item3').addEventListener('click', () => {
 // 페이지 로드 시 로그인 상태 확인
 document.addEventListener('DOMContentLoaded', checkLoginStatus);
 
-const URL_path = `http://${localhost}:3000`;
-fetch(`${URL_path}/dialog`, {
+fetch(`/api/dialog`, {
     method: "GET",
     headers: {
         'Content-Type': 'application/json',
@@ -220,7 +219,7 @@ fetch(`${URL_path}/dialog`, {
         });
         
 
-        fetch(`http://${localhost}:3000/users`, {
+        fetch(`/api/users`, {
             method: "GET",
             headers: {
                 'Content-Type': 'application/json',
@@ -235,7 +234,7 @@ fetch(`${URL_path}/dialog`, {
             return response.json();
         })
         .then((json) => {
-            document.getElementById("img1").src = `${URL_path}/image/${json}`;
+            document.getElementById("img1").src = `/api/image/${json}`;
         })
         .catch((error) => console.log(error))
 
@@ -283,7 +282,7 @@ fetch(`${URL_path}/dialog`, {
             
             //날짜 JSON에서 불러오기
             date.item(i).textContent = formatKoreanDateTime(new Date(json[jindex].createdate));
-            fetch(`http://${localhost}:3000/users/getimg/${json[jindex].nickname}`, {
+            fetch(`/api/users/getimg/${json[jindex].nickname}`, {
                 method: "GET",
                 headers: {
                     'Content-Type': 'application/json',
@@ -298,7 +297,7 @@ fetch(`${URL_path}/dialog`, {
                 return response.json();
             })
             .then((json) => {
-                    image.item(i).src = `http://${localhost}:3000/image/${json}`;
+                    image.item(i).src = `/api/image/${json}`;
             })
             .catch((error) => console.log(error))
                 writingpage.item(i).addEventListener('mouseover', () => {

@@ -1,6 +1,5 @@
-const localhost = 'localhost';
 const checkLoginStatus = () => {
-    fetch(`http://${localhost}:3000/status`, { credentials: 'include' })
+    fetch(`/api/status`, { credentials: 'include' })
         .then(response => response.json())
         .then(data => {
             if (data.loggedIn) {
@@ -69,7 +68,7 @@ document.getElementById('login').addEventListener('click', () => {
         email: email,
         password: password
     };
-    fetch(`http://${localhost}:3000/users/login`, {
+    fetch(`/api/users/login`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
